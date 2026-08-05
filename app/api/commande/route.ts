@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { supabase } from '@/lib/supabase'
 
-// Schéma de validation avec valeurs par défaut
+// Schéma de validation
 const orderSchema = z.object({
   items: z.array(z.object({
     id: z.string(),
@@ -31,19 +31,25 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     console.log('📦 Données reçues:', JSON.stringify(body, null, 2))
 
-    // Validation avec gestion d'erreur
+    // Validation
     let validatedData
     try {
       validatedData = orderSchema.parse(body)
     } catch (validationError) {
       if (validationError instanceof z.ZodError) {
-        console.error('❌ Erreur de validation:', validationError.errors)
+        // ✅ Correction : utiliser issues au lieu de errors
+        const errorMessages = validationError.issues.map(issue => 
+          `${issue.path.join('.')}: ${issue.message}`
+        ).join(', ')
+        
+        console.error('❌ Erreur de validation:', errorMessages)
+        
         return NextResponse.json({
           success: false,
           message: 'Données invalides',
-          errors: validationError.errors.map(e => ({
-            field: e.path.join('.'),
-            message: e.message,
+          errors: validationError.issues.map(issue => ({
+            field: issue.path.join('.'),
+            message: issue.message,
           })),
         }, { status: 400 })
       }
@@ -108,5 +114,28 @@ export async function POST(request: NextRequest) {
       message: 'Une erreur est survenue',
       error: error instanceof Error ? error.message : 'Erreur inconnue',
     }, { status: 500 })
+  }
+}
+
+// GET - Récupérer les commandes (admin)
+export async function GET(request: NextRequest) {
+  const authHeader = request.headers.get('authorization')
+
+  if (authHeader !== `Bearer ${process.env.ADMIN_API_KEY}`) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('commandes')
+      .select('*')
+      .order('created_at', { ascending: false })
+
+    if (error) throw error
+
+    return NextResponse.json(data || [])
+  } catch (error) {
+    console.error('❌ Erreur:', error)
+    return NextResponse.json({ error: 'Erreur lors du chargement' }, { status: 500 })
   }
 }
