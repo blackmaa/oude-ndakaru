@@ -1,13 +1,13 @@
 'use client'
 
+import { Fragment } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, Star } from 'lucide-react'
+import { ArrowRight, Award, Leaf, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { ProductCard } from '@/components/product/product-card'
 import { products } from '@/data/products'
 
-// ✅ Correction : Définir correctement les variantes Framer Motion
 const fadeInUp = {
   initial: { opacity: 0, y: 30 },
   animate: { opacity: 1, y: 0 },
@@ -22,87 +22,104 @@ const staggerChildren = {
   }
 }
 
+const heroFeatures = [
+  { icon: Award, title: 'Cuir premium', desc: 'Qualité supérieure' },
+  { icon: Leaf, title: 'Confort absolu', desc: 'Pensé pour votre bien-être' },
+  { icon: ShieldCheck, title: 'Fait pour durer', desc: 'Résistant et élégant' }
+]
+
 export default function Home() {
   const featuredProducts = products.slice(0, 4)
 
   return (
     <div className="overflow-hidden">
       {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center bg-gradient-to-br from-beige-50 via-white to-beige-50/30">
-        <div className="absolute inset-0 bg-[url('/images/pattern-bg.png')] opacity-5" />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="space-y-6"
-            >
-              <motion.span
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.3 }}
-                className="inline-block px-4 py-1.5 bg-gold-100 text-gold-500 text-sm font-medium rounded-full"
-              >
-                Collection 2024
-              </motion.span>
-              <h1 className="font-display text-4xl md:text-6xl lg:text-7xl leading-tight">
-                L'élégance des
-                <br />
-                <span className="text-gold-500">chaussures</span>
-                <br />
-                religieuses
-              </h1>
-              <p className="text-lg text-muted-foreground max-w-md">
-                Découvrez notre collection premium de chaussures religieuses sénégalaises, 
-                alliant tradition artisanale et design contemporain.
-              </p>
-              <div className="flex flex-wrap gap-4">
-                <Link href="/boutique">
-                  <Button size="lg" className="bg-primary hover:bg-primary/90">
-                    Explorer la collection
-                    <ArrowRight className="ml-2 w-4 h-4" />
-                  </Button>
-                </Link>
-              </div>
+      <section className="relative min-h-[92vh] flex items-end lg:items-center overflow-hidden">
+        {/* Image de fond plein cadre */}
+        <div className="absolute inset-0">
+          <img
+            src="/images/cover.jpg"
+            alt="Oudé Ndakaru — sandales en cuir"
+            className="w-full h-full object-cover object-[75%_center]"
+            onError={(e) => {
+              const target = e.target as HTMLImageElement
+              target.src = '/images/placeholder.svg'
+            }}
+          />
+          {/* Dégradé sombre à gauche pour la lisibilité du texte */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 to-black/10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+        </div>
 
-              <div className="flex items-center gap-6 pt-4">
-                <div className="flex items-center gap-2">
-                  <div className="flex">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 text-gold-500 fill-gold-500" />
-                    ))}
+        <div className="container mx-auto px-4 relative z-10 pb-14 pt-32 lg:py-0">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="max-w-xl space-y-6"
+          >
+            <div className="space-y-3">
+              <span className="inline-block text-xs md:text-sm tracking-[0.3em] text-white/90 font-medium uppercase">
+                L'élégance de la tradition
+              </span>
+              <div className="w-14 h-px bg-gold-500" />
+            </div>
+
+            <h1 className="font-display text-5xl md:text-6xl lg:text-7xl leading-[0.95]">
+              <span className="block text-white">Oudé</span>
+              <span className="block text-gold-500">Ndakaru</span>
+            </h1>
+
+            <p className="text-base md:text-lg text-white/80 max-w-md">
+              Découvrez nos chaussures religieuses conçues avec soin pour vous offrir
+              confort, qualité et élégance.
+            </p>
+
+            <div className="flex flex-wrap gap-4 pt-2">
+              <Link href="/boutique">
+                <Button size="lg" className="bg-gold-500 hover:bg-gold-600 text-white">
+                  Découvrir la collection
+                  <ArrowRight className="ml-2 w-4 h-4" />
+                </Button>
+              </Link>
+              <Link href="/commander">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="border-white/40 text-white bg-transparent hover:bg-white/10 hover:text-white"
+                >
+                  Commander maintenant
+                </Button>
+              </Link>
+            </div>
+
+            {/* Ligne de features */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.6 }}
+              className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-10"
+            >
+              {heroFeatures.map((item, i) => (
+                <Fragment key={item.title}>
+                  {i > 0 && <div className="hidden sm:block w-px h-8 bg-white/20" />}
+                  <div className="flex items-center gap-2.5">
+                    <item.icon className="w-5 h-5 text-gold-500 shrink-0" strokeWidth={1.5} />
+                    <div>
+                      <p className="text-xs font-semibold tracking-wide text-white uppercase">
+                        {item.title}
+                      </p>
+                      <p className="text-xs text-white/60">{item.desc}</p>
+                    </div>
                   </div>
-                  <span className="text-sm font-medium">4.9/5</span>
-                </div>
-                <span className="text-sm text-muted-foreground">+120 avis clients</span>
-              </div>
+                </Fragment>
+              ))}
             </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              className="relative"
-            >
-              <div className="relative aspect-square max-w-lg mx-auto">
-                <div className="absolute inset-0 bg-gradient-to-tr from-gold-500/20 to-transparent rounded-full animate-pulse" />
-                <img
-                  src="/images/hero-shoe.jpg"
-                  alt="Oudé Ndakaru"
-                  className="relative z-10 w-full h-full object-contain animate-float"
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement
-                    target.src = '/images/placeholder.svg'
-                  }}
-                />
-              </div>
-            </motion.div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Section Produits - Version corrigée */}
+      {/* Section Produits */}
       <section className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <motion.div
@@ -112,12 +129,7 @@ export default function Home() {
             variants={staggerChildren}
             className="space-y-12"
           >
-            <motion.div 
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="text-center space-y-4 max-w-2xl mx-auto"
-            >
+            <motion.div variants={fadeInUp} className="text-center space-y-4 max-w-2xl mx-auto">
               <span className="inline-block px-4 py-1.5 bg-gold-50 text-gold-500 text-sm font-medium rounded-full">
                 Nos créations
               </span>
@@ -131,9 +143,7 @@ export default function Home() {
             </motion.div>
 
             <motion.div 
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
+              variants={fadeInUp} 
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
             >
               {featuredProducts.map((product) => (
@@ -141,12 +151,7 @@ export default function Home() {
               ))}
             </motion.div>
 
-            <motion.div 
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="text-center"
-            >
+            <motion.div variants={fadeInUp} className="text-center">
               <Link href="/boutique">
                 <Button 
                   variant="outline" 

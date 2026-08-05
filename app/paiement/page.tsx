@@ -7,9 +7,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { Truck, Smartphone, Check, Loader2, AlertCircle } from 'lucide-react'
+import { Truck, Smartphone, Check, Loader2, AlertCircle, ShoppingBag } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
+
 
 export default function CheckoutPage() {
   const { items, totalPrice, clearCart } = useCart()
@@ -58,23 +59,24 @@ export default function CheckoutPage() {
         return
       }
 
-      // Vérifier les champs obligatoires
+      // ✅ Vérifier tous les champs requis
       const requiredFields = ['firstName', 'lastName', 'email', 'phone', 'address', 'city']
-      const missingFields = requiredFields.filter(field => !formData[field as keyof typeof formData])
+      const missingFields = requiredFields.filter(field => !formData[field as keyof typeof formData]?.trim())
       
       if (missingFields.length > 0) {
-        toast.error('Veuillez remplir tous les champs obligatoires')
+        toast.error(`Veuillez remplir : ${missingFields.join(', ')}`)
         setIsLoading(false)
         return
       }
 
-      // Si paiement Wave, vérifier le numéro de téléphone
-      if (paymentMethod === 'wave' && !wavePhone) {
+      // ✅ Si paiement Wave, vérifier le numéro
+      if (paymentMethod === 'wave' && !wavePhone.trim()) {
         toast.error('Veuillez entrer votre numéro Wave')
         setIsLoading(false)
         return
       }
 
+      // ✅ Nettoyer et préparer les données
       const orderData = {
         items: items.map(item => ({
           id: item.id,
@@ -85,8 +87,14 @@ export default function CheckoutPage() {
           images: item.images || ['/images/placeholder.svg'],
         })),
         customer: {
-          ...formData,
-          wavePhone: paymentMethod === 'wave' ? wavePhone : null,
+          firstName: formData.firstName.trim(),
+          lastName: formData.lastName.trim(),
+          email: formData.email.trim(),
+          phone: formData.phone.trim(),
+          address: formData.address.trim(),
+          city: formData.city.trim(),
+          deliveryInstructions: formData.deliveryInstructions?.trim() || '',
+          wavePhone: wavePhone?.trim() || '',
         },
         totalPrice: totalPrice,
         paymentMethod: paymentMethod,
@@ -118,40 +126,48 @@ export default function CheckoutPage() {
       }
 
       if (!response.ok) {
-        throw new Error(data.message || 'Erreur lors de la commande')
+        const errorMsg = data.errors?.map((e: any) => e.message).join(', ') || data.message
+        throw new Error(errorMsg)
       }
 
       setOrderNumber(data.orderNumber)
 
       // 2. Si paiement Wave, initier le paiement
       if (paymentMethod === 'wave') {
-        const waveResponse = await fetch('/api/wave/initiate', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            orderNumber: data.orderNumber,
-            amount: totalPrice,
-            phone: wavePhone,
-            customerName: `${formData.firstName} ${formData.lastName}`,
-          }),
-        })
+        try {
+          const waveResponse = await fetch('/api/wave/initiate', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              orderNumber: data.orderNumber,
+              amount: totalPrice,
+              phone: wavePhone.trim(),
+              customerName: `${formData.firstName.trim()} ${formData.lastName.trim()}`,
+            }),
+          })
 
-        const waveData = await waveResponse.json()
+          const waveData = await waveResponse.json()
 
-        if (!waveResponse.ok) {
-          throw new Error(waveData.message || 'Erreur lors de l\'initiation du paiement Wave')
-        }
+          if (!waveResponse.ok) {
+            throw new Error(waveData.message || 'Erreur lors de l\'initiation du paiement Wave')
+          }
 
-        // Rediriger vers Wave
-        if (waveData.paymentUrl) {
-          setWavePaymentUrl(waveData.paymentUrl)
-          // Ouvrir Wave dans un nouvel onglet
-          window.open(waveData.paymentUrl, '_blank')
-          toast.info('💳 Paiement Wave', {
-            description: 'Veuillez confirmer le paiement dans la fenêtre Wave qui s\'est ouverte.',
-            duration: 10000,
+          if (waveData.paymentUrl) {
+            setWavePaymentUrl(waveData.paymentUrl)
+            window.open(waveData.paymentUrl, '_blank')
+            toast.info('💳 Paiement Wave', {
+              description: 'Veuillez confirmer le paiement dans la fenêtre Wave.',
+              duration: 10000,
+            })
+          }
+        } catch (waveError) {
+          console.error('❌ Erreur Wave:', waveError)
+          // Continuer même si Wave échoue, la commande est enregistrée
+          toast.warning('⚠️ Paiement Wave', {
+            description: 'La commande est enregistrée. Vous pouvez finaliser le paiement plus tard.',
+            duration: 5000,
           })
         }
       }
@@ -178,17 +194,20 @@ export default function CheckoutPage() {
     }
   }
 
-  // ... (le reste du composant avec la nouvelle interface paiement)
-
   if (items.length === 0 && step === 1) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <h2 className="text-2xl font-display mb-4">Votre panier est vide</h2>
+        <div className="w-20 h-20 bg-beige-50 rounded-full flex items-center justify-center mb-6">
+          <ShoppingBag className="w-10 h-10 text-muted-foreground" />
+        </div>
+        <h2 className="text-2xl font-display mb-2">Votre panier est vide</h2>
         <p className="text-muted-foreground mb-8">
           Ajoutez des articles avant de passer commande.
         </p>
         <Link href="/boutique">
-          <Button>Explorer la collection</Button>
+          <Button className="bg-gold-500 hover:bg-gold-600 text-white">
+            Explorer la collection
+          </Button>
         </Link>
       </div>
     )
@@ -219,7 +238,7 @@ export default function CheckoutPage() {
         {paymentMethod === 'wave' && wavePaymentUrl && (
           <Button 
             onClick={() => window.open(wavePaymentUrl, '_blank')}
-            className="bg-wave-color hover:bg-wave-color/90 text-white mb-4"
+            className="bg-[#4A90D9] hover:bg-[#4A90D9]/90 text-white mb-4"
           >
             <Smartphone className="w-4 h-4 mr-2" />
             Finaliser le paiement Wave
@@ -240,7 +259,7 @@ export default function CheckoutPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <form onSubmit={handleSubmit} className="lg:col-span-2 space-y-8">
-          {/* Informations personnelles - inchangé */}
+          {/* Informations personnelles */}
           <div className="bg-white rounded-2xl shadow-sm border p-6 space-y-4">
             <h3 className="font-medium text-lg">Informations personnelles</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -299,7 +318,7 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          {/* Livraison - inchangé */}
+          {/* Adresse de livraison */}
           <div className="bg-white rounded-2xl shadow-sm border p-6 space-y-4">
             <h3 className="font-medium text-lg">Adresse de livraison</h3>
             <div>
@@ -339,12 +358,11 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          {/* Paiement - Version simplifiée avec Wave */}
+          {/* Mode de paiement */}
           <div className="bg-white rounded-2xl shadow-sm border p-6 space-y-4">
             <h3 className="font-medium text-lg">Mode de paiement</h3>
             <RadioGroup value={paymentMethod} onValueChange={handlePaymentMethodChange}>
               <div className="space-y-3">
-                {/* Paiement à la livraison */}
                 <div className={`flex items-center space-x-3 p-3 border rounded-xl transition-all cursor-pointer ${
                   paymentMethod === 'livraison' ? 'border-gold-500 bg-gold-50' : 'hover:bg-beige-50'
                 }`}>
@@ -358,7 +376,6 @@ export default function CheckoutPage() {
                   </Label>
                 </div>
 
-                {/* Paiement Wave */}
                 <div className={`flex items-center space-x-3 p-3 border rounded-xl transition-all cursor-pointer ${
                   paymentMethod === 'wave' ? 'border-gold-500 bg-gold-50' : 'hover:bg-beige-50'
                 }`}>
@@ -374,7 +391,6 @@ export default function CheckoutPage() {
               </div>
             </RadioGroup>
 
-            {/* Champ numéro Wave - visible uniquement si Wave est sélectionné */}
             {showWaveInput && (
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
@@ -427,7 +443,7 @@ export default function CheckoutPage() {
           </Button>
         </form>
 
-        {/* Résumé - inchangé */}
+        {/* Résumé */}
         <div className="lg:col-span-1">
           <div className="bg-white rounded-2xl shadow-sm border p-6 space-y-4 sticky top-24">
             <h3 className="font-display text-xl">Récapitulatif</h3>
