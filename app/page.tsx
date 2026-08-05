@@ -8,20 +8,6 @@ import { Button } from '@/components/ui/button'
 import { ProductCard } from '@/components/product/product-card'
 import { products } from '@/data/products'
 
-const fadeInUp = {
-  initial: { opacity: 0, y: 30 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6 }
-}
-
-const staggerChildren = {
-  animate: {
-    transition: {
-      staggerChildren: 0.1
-    }
-  }
-}
-
 const heroFeatures = [
   { icon: Award, title: 'Cuir premium', desc: 'Qualité supérieure' },
   { icon: Leaf, title: 'Confort absolu', desc: 'Pensé pour votre bien-être' },
@@ -119,17 +105,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Section Produits */}
+      {/* Section Produits - Version corrigée sans variants problématiques */}
       <section className="py-20 bg-white">
         <div className="container mx-auto px-4">
-          <motion.div
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={staggerChildren}
-            className="space-y-12"
-          >
-            <motion.div variants={fadeInUp} className="text-center space-y-4 max-w-2xl mx-auto">
+          <div className="space-y-12">
+            <motion.div 
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="text-center space-y-4 max-w-2xl mx-auto"
+            >
               <span className="inline-block px-4 py-1.5 bg-gold-50 text-gold-500 text-sm font-medium rounded-full">
                 Nos créations
               </span>
@@ -143,7 +128,9 @@ export default function Home() {
             </motion.div>
 
             <motion.div 
-              variants={fadeInUp} 
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
             >
               {featuredProducts.map((product) => (
@@ -151,7 +138,12 @@ export default function Home() {
               ))}
             </motion.div>
 
-            <motion.div variants={fadeInUp} className="text-center">
+            <motion.div 
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+              className="text-center"
+            >
               <Link href="/boutique">
                 <Button 
                   variant="outline" 
@@ -163,7 +155,7 @@ export default function Home() {
                 </Button>
               </Link>
             </motion.div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
