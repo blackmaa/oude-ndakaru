@@ -351,7 +351,7 @@ export default function ProductDetail() {
             {/* Garanties */}
             <div className="grid grid-cols-3 gap-3 pt-4 border-t">
               {[
-                { icon: Truck, label: 'Livraison offerte', sub: 'Dès  8000 FCFA' },
+                { icon: Truck, label: 'Livraison offerte', sub: 'Dès  10000 FCFA' },
                 { icon: Shield, label: 'Paiement sécurisé', sub: '100% garanti' },
                 { icon: RotateCcw, label: 'Retour gratuit', sub: '02 jours' },
               ].map((item, index) => (

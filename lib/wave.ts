@@ -1,78 +1,65 @@
 import axios from 'axios'
 
-const WAVE_API_URL = process.env.WAVE_ENVIRONMENT === 'production'
-  ? 'https://api.wave.com/v1'
-  : 'https://sandbox-api.wave.com/v1'
+const WAVE_API_URL = 'https://api.wave.com/v1/checkout/sessions'
+const WAVE_API_KEY = process.env.WAVE_API_KEY // Bearer token, ex: wave_sn_prod_...
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://oudendakarou.com'
 
-export async function createWavePayment(data: any) {
+interface CreateWavePaymentParams {
+  amount: number
+  reference: string
+  description: string
+}
+
+interface WavePaymentResult {
+  success: boolean
+  paymentUrl?: string
+  transactionId?: string
+  error?: string
+}
+
+export async function createWavePayment(
+  params: CreateWavePaymentParams
+): Promise<WavePaymentResult> {
+  const { amount, reference, description } = params
+
+  const payload = {
+    amount: String(amount), // Wave attend l'amount en string
+    currency: 'XOF',
+    client_reference: reference,
+    error_url: `${SITE_URL}/paiement-echec?ref=${reference}`,
+    success_url: `${SITE_URL}/paiement-succes?ref=${reference}`,
+  }
+
+  console.log('📤 Wave - URL:', WAVE_API_URL)
+  console.log('📤 Wave - Payload:', JSON.stringify(payload, null, 2))
+
   try {
-    console.log('📤 Wave - Appel API:', {
-      url: `${WAVE_API_URL}/payments`,
-      environment: process.env.WAVE_ENVIRONMENT,
-      hasKey: !!process.env.WAVE_API_KEY,
-      hasSecret: !!process.env.WAVE_API_SECRET,
+    const response = await axios.post(WAVE_API_URL, payload, {
+      headers: {
+        'Authorization': `Bearer ${WAVE_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
     })
 
-    // ✅ Nettoyer le téléphone
-    const cleanPhone = data.phone.replace(/[^0-9]/g, '')
-    
-    const payload = {
-      amount: data.amount,
-      currency: 'XOF',
-      phone: cleanPhone,
-      reference: data.reference,
-      description: data.description,
-      callback_url: process.env.WAVE_CALLBACK_URL || 'https://oudendakarou.com/api/wave/callback',
-    }
+    const data = response.data
 
-    console.log('📤 Wave - Payload:', JSON.stringify(payload, null, 2))
-
-    const response = await axios.post(
-      `${WAVE_API_URL}/payments`,
-      payload,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${process.env.WAVE_API_KEY}`,
-          'X-API-Secret': process.env.WAVE_API_SECRET,
-        },
-        timeout: 30000,
-      }
-    )
-
-    console.log('✅ Wave - Réponse:', JSON.stringify(response.data, null, 2))
+    console.log('✅ Wave - Session créée:', data.id)
 
     return {
       success: true,
-      transactionId: response.data.id,
-      paymentUrl: response.data.payment_url,
-      message: 'Paiement Wave initié',
+      paymentUrl: data.wave_launch_url,
+      transactionId: data.id,
     }
-
   } catch (error: any) {
     console.error('❌ Wave - Erreur détaillée:', {
       message: error.message,
       response: error.response?.data,
       status: error.response?.status,
-      config: {
-        url: error.config?.url,
-        method: error.config?.method,
-        headers: error.config?.headers,
-      },
     })
-
-    // ✅ Extraire le message d'erreur de Wave
-    let errorMessage = error.message
-    if (error.response?.data?.message) {
-      errorMessage = error.response.data.message
-    } else if (error.response?.data?.error) {
-      errorMessage = error.response.data.error
-    }
 
     return {
       success: false,
-      error: errorMessage,
-      details: error.response?.data || null,
+      error: error.response?.data?.message || error.message,
     }
   }
 }

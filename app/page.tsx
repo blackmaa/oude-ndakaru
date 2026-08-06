@@ -21,7 +21,7 @@ export default function Home() {
     <div className="overflow-hidden">
       {/* Hero Section */}
       <section className="relative min-h-[92vh] flex items-end lg:items-center overflow-hidden">
-        {/* Image de fond plein cadre */}
+        {/* Image de fond */}
         <div className="absolute inset-0">
           <img
             src="/images/cover.jpg"
@@ -32,7 +32,6 @@ export default function Home() {
               target.src = '/images/placeholder.svg'
             }}
           />
-          {/* Dégradé sombre à gauche pour la lisibilité du texte */}
           <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 to-black/10" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
         </div>
@@ -57,27 +56,12 @@ export default function Home() {
             </h1>
 
             <p className="text-base md:text-lg text-white/80 max-w-md">
-              Découvrez nos chaussures religieuses conçues avec soin pour vous offrir
+              Découvrez nos chaussures traditionnelles conçues avec soin pour vous offrir
               confort, qualité et élégance.
             </p>
 
-            <div className="flex flex-wrap gap-4 pt-2">
-              <Link href="/boutique">
-                <Button size="lg" className="bg-gold-500 hover:bg-gold-600 text-white">
-                  Découvrir la collection
-                  <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
-              </Link>
-              <Link href="/commander">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="border-white/40 text-white bg-transparent hover:bg-white/10 hover:text-white"
-                >
-                  Commander maintenant
-                </Button>
-              </Link>
-            </div>
+            {/* ✅ Suppression des boutons "Découvrir la collection" et "Commander maintenant" */}
+            {/* <div className="flex flex-wrap gap-4 pt-2"> ... </div> */}
 
             {/* Ligne de features */}
             <motion.div
@@ -105,7 +89,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Section Produits - Version corrigée sans variants problématiques */}
+      {/* Section Produits */}
       <section className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <div className="space-y-12">
@@ -177,12 +161,12 @@ export default function Home() {
               {
                 icon: '🚚',
                 title: 'Livraison offerte',
-                desc: 'Dès 150 000 FCFA d\'achat'
+                desc: 'Gratuite à Dakar'  // ✅ Modifié
               },
               {
                 icon: '💫',
                 title: 'Satisfaction garantie',
-                desc: '14 jours pour changer d\'avis'
+                desc: '02 jours pour changer d\'avis'
               }
             ].map((item, index) => (
               <motion.div

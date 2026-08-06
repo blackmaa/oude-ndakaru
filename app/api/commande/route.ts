@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { supabase } from '@/lib/supabase'
 
-// Schéma de validation
+// ✅ Schéma ultra simplifié - seulement l'essentiel
 const orderSchema = z.object({
   items: z.array(z.object({
     id: z.string(),
@@ -13,48 +13,25 @@ const orderSchema = z.object({
     images: z.array(z.string()).optional(),
   })),
   customer: z.object({
-    firstName: z.string().min(1, 'Le prénom est requis'),
-    lastName: z.string().min(1, 'Le nom est requis'),
+    firstName: z.string().min(1, 'Prénom requis'),
+    lastName: z.string().min(1, 'Nom requis'),
     email: z.string().email('Email invalide'),
-    phone: z.string().min(1, 'Le téléphone est requis'),
-    address: z.string().min(1, 'L\'adresse est requise'),
-    city: z.string().min(1, 'La ville est requise'),
-    deliveryInstructions: z.string().optional().default(''),
-    wavePhone: z.string().optional().default(''),
+    phone: z.string().min(8, 'Téléphone requis'), // ✅ Téléphone du client
+    address: z.string().min(1, 'Adresse requise'),
+    city: z.string().min(1, 'Ville requise'),
+    wavePhone: z.string().min(9, 'Numéro Wave requis'), // ✅ Numéro Wave
   }),
-  totalPrice: z.number().positive('Le prix total doit être positif'),
-  paymentMethod: z.enum(['livraison', 'wave']),
+  totalPrice: z.number(),
+  paymentMethod: z.enum(['wave']), // ✅ Uniquement Wave
 })
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    console.log('📦 Données reçues:', JSON.stringify(body, null, 2))
+    console.log('📦 Commande reçue:', body)
 
     // Validation
-    let validatedData
-    try {
-      validatedData = orderSchema.parse(body)
-    } catch (validationError) {
-      if (validationError instanceof z.ZodError) {
-        // ✅ Correction : utiliser issues au lieu de errors
-        const errorMessages = validationError.issues.map(issue => 
-          `${issue.path.join('.')}: ${issue.message}`
-        ).join(', ')
-        
-        console.error('❌ Erreur de validation:', errorMessages)
-        
-        return NextResponse.json({
-          success: false,
-          message: 'Données invalides',
-          errors: validationError.issues.map(issue => ({
-            field: issue.path.join('.'),
-            message: issue.message,
-          })),
-        }, { status: 400 })
-      }
-      throw validationError
-    }
+    const validatedData = orderSchema.parse(body)
 
     // Génération numéro de commande
     const orderNumber = `OD-${Date.now()}-${Math.floor(Math.random() * 1000)}`
@@ -69,21 +46,17 @@ export async function POST(request: NextRequest) {
         phone: validatedData.customer.phone,
         address: validatedData.customer.address,
         city: validatedData.customer.city,
-        deliveryInstructions: validatedData.customer.deliveryInstructions || '',
-        wavePhone: validatedData.customer.wavePhone || '',
+        wavePhone: validatedData.customer.wavePhone,
       },
       items: validatedData.items.map(item => ({
         ...item,
         images: item.images || ['/images/placeholder.svg']
       })),
       total_price: validatedData.totalPrice,
-      payment_method: validatedData.paymentMethod,
-      status: validatedData.paymentMethod === 'wave' ? 'en_attente_paiement' : 'en_attente',
-      payment_status: validatedData.paymentMethod === 'wave' ? 'en_attente' : 'non_applicable',
-      delivery_notes: validatedData.customer.deliveryInstructions || '',
+      payment_method: 'wave',
+      status: 'en_attente_paiement',
+      payment_status: 'en_attente',
     }
-
-    console.log('💾 Insertion Supabase:', JSON.stringify(orderData, null, 2))
 
     // Insérer dans Supabase
     const { data, error } = await supabase
@@ -96,7 +69,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         success: false,
         message: 'Erreur lors de l\'enregistrement',
-        error: error.message,
       }, { status: 500 })
     }
 
@@ -104,15 +76,24 @@ export async function POST(request: NextRequest) {
       success: true,
       orderNumber: orderNumber,
       orderId: data?.[0]?.id,
-      message: 'Commande enregistrée avec succès !',
-    }, { status: 201 })
+    })
 
   } catch (error) {
-    console.error('❌ Erreur générale:', error)
+    console.error('❌ Erreur:', error)
+    
+    if (error instanceof z.ZodError) {
+      return NextResponse.json({
+        success: false,
+        errors: error.issues.map(e => ({
+          field: e.path.join('.'),
+          message: e.message,
+        })),
+      }, { status: 400 })
+    }
+    
     return NextResponse.json({
       success: false,
       message: 'Une erreur est survenue',
-      error: error instanceof Error ? error.message : 'Erreur inconnue',
     }, { status: 500 })
   }
 }

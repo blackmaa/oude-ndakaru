@@ -19,33 +19,32 @@ export interface Product {
   care: string
 }
 
-// ... le reste des données produits
 export const products: Product[] = [
   {
     id: '1',
     name: 'Oudé Classique Noir',
-    description: 'Chaussure religieuse classique en cuir noir, avec finition dorée.',
-    price: 8500,
-    oldPrice: 9500,
+    description: 'Chaussure religieuse classique en cuir noir, avec finition dorée. Parfaite pour les cérémonies religieuses et les grandes occasions.',
+    price: 10000,  // ✅ Modifié
+    oldPrice: 0,   // ✅ Supprimé
     images: ['/images/product-1.jpg', '/images/product-1b.jpg'],
     category: 'Classique',
     sizes: ['38', '39', '40', '41', '42', '43', '44'],
     colors: ['Noir', 'Marron'],
     isNew: true,
-    isSale: true,
-    discount: 10,
+    isSale: false,  // ✅ Plus de promotion
+    discount: 0,    // ✅ Plus de réduction
     rating: 4.8,
     reviews: 45,
     inStock: true,
     material: 'Cuir pleine fleur',
     origin: 'Sénégal',
-    care: 'Nettoyer avec un chiffon doux.'
+    care: 'Nettoyer avec un chiffon doux et un produit pour cuir.'
   },
   {
     id: '2',
     name: 'Oudé Moderne Beige',
-    description: 'Collection moderne alliant confort et élégance.',
-    price: 6500,
+    description: 'Collection moderne alliant confort et élégance. Idéal pour un usage quotidien.',
+    price: 10000,  // ✅ Modifié
     images: ['/images/product-2.jpg'],
     category: 'Moderne',
     sizes: ['39', '40', '41', '42', '43'],
@@ -63,16 +62,16 @@ export const products: Product[] = [
   {
     id: '3',
     name: 'Oudé Bridal Doré',
-    description: 'Pour les plus grandes cérémonies.',
-    price:8000 ,
-    oldPrice: 8500,
+    description: 'Pour les plus grandes cérémonies, une chaussure d\'exception au fini doré.',
+    price: 10000,  // ✅ Modifié
+    oldPrice: 0,   // ✅ Supprimé
     images: ['/images/product-3.jpg'],
     category: 'Bridal',
     sizes: ['36', '37', '38', '39', '40', '41'],
     colors: ['Doré', 'Argent'],
     isNew: false,
-    isSale: true,
-    discount: 20,
+    isSale: false,
+    discount: 0,
     rating: 4.9,
     reviews: 28,
     inStock: true,
@@ -83,8 +82,8 @@ export const products: Product[] = [
   {
     id: '4',
     name: 'Oudé Cérémonie Marron',
-    description: 'Élégance intemporelle pour les cérémonies.',
-    price: 7500,
+    description: 'Élégance intemporelle pour les cérémonies importantes.',
+    price: 10000,  // ✅ Modifié
     images: ['/images/product-4.jpg'],
     category: 'Cérémonie',
     sizes: ['38', '39', '40', '41', '42', '43', '44'],
@@ -102,8 +101,8 @@ export const products: Product[] = [
   {
     id: '5',
     name: 'Oudé Classique Blanc',
-    description: 'La blancheur immaculée de cette chaussure.',
-    price: 9000,
+    description: 'La blancheur immaculée de cette chaussure apporte une touche de pureté.',
+    price: 10000,  // ✅ Modifié
     images: ['/images/product-5.jpg'],
     category: 'Classique',
     sizes: ['37', '38', '39', '40', '41', '42'],
@@ -121,16 +120,16 @@ export const products: Product[] = [
   {
     id: '6',
     name: 'Oudé Moderne Noir',
-    description: 'Un design épuré pour un look moderne.',
-    price: 7000,
-    oldPrice: 8000,
+    description: 'Un design épuré pour un look moderne et sophistiqué.',
+    price: 10000,  // ✅ Modifié
+    oldPrice: 0,   // ✅ Supprimé
     images: ['/images/product-6.jpg'],
     category: 'Moderne',
     sizes: ['39', '40', '41', '42', '43', '44'],
     colors: ['Noir'],
     isNew: false,
-    isSale: true,
-    discount: 12,
+    isSale: false,
+    discount: 0,
     rating: 4.3,
     reviews: 18,
     inStock: true,
@@ -139,25 +138,3 @@ export const products: Product[] = [
     care: 'Chiffon doux avec du lait pour cuir.'
   }
 ]
-
-export const getProductById = (id: string): Product | undefined => {
-  return products.find(product => product.id === id)
-}
-
-export const getRelatedProducts = (id: string, limit: number = 4): Product[] => {
-  const product = getProductById(id)
-  if (!product) return []
-  return products
-    .filter(p => p.id !== id && p.category === product.category)
-    .slice(0, limit)
-}
-
-export const getCategories = (): string[] => {
-  const categories = new Set(products.map(p => p.category))
-  return ['Toutes', ...Array.from(categories)]
-}
-
-export const getSizes = (): string[] => {
-  const sizes = new Set(products.flatMap(p => p.sizes))
-  return ['Toutes', ...Array.from(sizes).sort((a, b) => parseInt(a) - parseInt(b))]
-}
