@@ -1,0 +1,14 @@
+{
+  "name": "Oudé Ndakaru",
+  "short_name": "Oudé Ndakaru",
+  "description": "Chaussures religieuses sénégalaises",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone"
+}

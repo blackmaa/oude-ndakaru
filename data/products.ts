@@ -22,11 +22,11 @@ export interface Product {
 export const products: Product[] = [
   {
     id: '1',
-    name: 'Oudé Classique Noir',
+    name: 'Oudé Classique Marron',
     description: 'Chaussure religieuse classique en cuir noir, avec finition dorée. Parfaite pour les cérémonies religieuses et les grandes occasions.',
     price: 10000,  // ✅ Modifié
-    oldPrice: 0,   // ✅ Supprimé
-    images: ['/images/product-1.jpg', '/images/product-1b.jpg'],
+    
+    images: ['/images/product-1.PNG', '/images/product-1b.PNG'],
     category: 'Classique',
     sizes: ['38', '39', '40', '41', '42', '43', '44'],
     colors: ['Noir', 'Marron'],
@@ -42,10 +42,10 @@ export const products: Product[] = [
   },
   {
     id: '2',
-    name: 'Oudé Moderne Beige',
+    name: 'Oudé Moderne Noir',
     description: 'Collection moderne alliant confort et élégance. Idéal pour un usage quotidien.',
     price: 10000,  // ✅ Modifié
-    images: ['/images/product-2.jpg'],
+    images: ['/images/product-2.PNG'],
     category: 'Moderne',
     sizes: ['39', '40', '41', '42', '43'],
     colors: ['Beige', 'Blanc cassé'],
@@ -64,8 +64,8 @@ export const products: Product[] = [
     name: 'Oudé Bridal Doré',
     description: 'Pour les plus grandes cérémonies, une chaussure d\'exception au fini doré.',
     price: 10000,  // ✅ Modifié
-    oldPrice: 0,   // ✅ Supprimé
-    images: ['/images/product-3.jpg'],
+    
+    images: ['/images/product-3.PNG'],
     category: 'Bridal',
     sizes: ['36', '37', '38', '39', '40', '41'],
     colors: ['Doré', 'Argent'],
@@ -84,7 +84,7 @@ export const products: Product[] = [
     name: 'Oudé Cérémonie Marron',
     description: 'Élégance intemporelle pour les cérémonies importantes.',
     price: 10000,  // ✅ Modifié
-    images: ['/images/product-4.jpg'],
+    images: ['/images/product-4.PNG'],
     category: 'Cérémonie',
     sizes: ['38', '39', '40', '41', '42', '43', '44'],
     colors: ['Marron', 'Noir'],
@@ -100,10 +100,10 @@ export const products: Product[] = [
   },
   {
     id: '5',
-    name: 'Oudé Classique Blanc',
+    name: 'Oudé Classique Noir',
     description: 'La blancheur immaculée de cette chaussure apporte une touche de pureté.',
     price: 10000,  // ✅ Modifié
-    images: ['/images/product-5.jpg'],
+    images: ['/images/product-5.PNG'],
     category: 'Classique',
     sizes: ['37', '38', '39', '40', '41', '42'],
     colors: ['Blanc', 'Crème'],
@@ -119,11 +119,11 @@ export const products: Product[] = [
   },
   {
     id: '6',
-    name: 'Oudé Moderne Noir',
+    name: 'Oudé Moderne Marron',
     description: 'Un design épuré pour un look moderne et sophistiqué.',
     price: 10000,  // ✅ Modifié
-    oldPrice: 0,   // ✅ Supprimé
-    images: ['/images/product-6.jpg'],
+    
+    images: ['/images/product-6.PNG'],
     category: 'Moderne',
     sizes: ['39', '40', '41', '42', '43', '44'],
     colors: ['Noir'],
