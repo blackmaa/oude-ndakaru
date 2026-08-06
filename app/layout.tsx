@@ -4,7 +4,6 @@ import './globals.css'
 import { Providers } from '@/components/providers'
 import { Navigation } from '@/components/layout/navigation'
 import { Footer } from '@/components/layout/footer'
-import { ToastProvider } from '@/components/ui/toast-provider'
 
 const inter = Inter({ 
   subsets: ['latin'],
@@ -19,9 +18,21 @@ const playfair = Playfair_Display({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('http://localhost:3000'),
+  metadataBase: new URL('https://oudendakarou.com'),
   title: 'Oudé Ndakaru - Chaussures Religieuses Sénégalaises',
   description: 'Découvrez notre collection premium de chaussures religieuses sénégalaises.',
+  // ✅ Ajout du favicon
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon.png', type: 'image/png' },
+    ],
+    apple: {
+      url: '/apple-touch-icon.png',
+      sizes: '180x180',
+    },
+  },
+  // ... le reste des métadonnées
 }
 
 export default function RootLayout({
@@ -33,7 +44,6 @@ export default function RootLayout({
     <html lang="fr" className={`${inter.variable} ${playfair.variable}`}>
       <body className="min-h-screen bg-background font-sans antialiased">
         <Providers>
-          <ToastProvider />
           <Navigation />
           <main className="pt-16">
             {children}
@@ -41,7 +51,6 @@ export default function RootLayout({
           <Footer />
         </Providers>
       </body>
-        </html>
+    </html>
   )
 }
-
