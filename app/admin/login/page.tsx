@@ -8,8 +8,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
 export default function AdminLogin() {
-  const [email, setEmail] = useState('admin@oudendakaru.com')
-  const [password, setPassword] = useState('admin123')
+  const [email, setEmail] = useState('')  // ✅ Vide au départ
+  const [password, setPassword] = useState('')  // ✅ Vide au départ
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
@@ -25,8 +25,6 @@ export default function AdminLogin() {
         password,
         redirect: false,
       })
-
-      console.log('Résultat signIn:', result) // Debug
 
       if (result?.error) {
         setError('Email ou mot de passe incorrect')
@@ -60,6 +58,7 @@ export default function AdminLogin() {
               onChange={(e) => setEmail(e.target.value)}
               required
               className="rounded-xl"
+              placeholder="admin@oudendakarou.com"
             />
           </div>
           <div>
@@ -71,6 +70,7 @@ export default function AdminLogin() {
               onChange={(e) => setPassword(e.target.value)}
               required
               className="rounded-xl"
+              placeholder="••••••••"
             />
           </div>
           
@@ -95,10 +95,11 @@ export default function AdminLogin() {
             )}
           </Button>
 
-          <p className="text-xs text-muted-foreground text-center">
+          {/* ✅ Suppression des identifiants affichés en bas */}
+          {/* <p className="text-xs text-muted-foreground text-center">
             Email: admin@oudendakaru.com<br />
             Mot de passe: admin123
-          </p>
+          </p> */}
         </form>
       </div>
     </div>
