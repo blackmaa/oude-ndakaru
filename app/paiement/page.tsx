@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useCart } from '@/context/cart-context'
 import { Button } from '@/components/ui/button'
@@ -10,10 +10,11 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Truck, Smartphone, Check, Loader2, AlertCircle, ShoppingBag } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
-
+import { useRouter } from 'next/navigation'
 
 export default function CheckoutPage() {
   const { items, totalPrice, clearCart } = useCart()
+  const router = useRouter()
   const [step, setStep] = useState(1)
   const [paymentMethod, setPaymentMethod] = useState('livraison')
   const [isLoading, setIsLoading] = useState(false)
@@ -22,6 +23,7 @@ export default function CheckoutPage() {
   const [wavePaymentUrl, setWavePaymentUrl] = useState('')
   const [wavePhone, setWavePhone] = useState('')
   const [showWaveInput, setShowWaveInput] = useState(false)
+  const [isRedirecting, setIsRedirecting] = useState(false)
   
   const [formData, setFormData] = useState({
     firstName: '',
@@ -32,6 +34,15 @@ export default function CheckoutPage() {
     city: '',
     deliveryInstructions: ''
   })
+
+  // ✅ Redirection automatique vers Wave quand l'URL est disponible
+  useEffect(() => {
+    if (wavePaymentUrl && !isRedirecting) {
+      setIsRedirecting(true)
+      // Rediriger vers Wave
+      window.location.href = wavePaymentUrl
+    }
+  }, [wavePaymentUrl])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
@@ -59,7 +70,6 @@ export default function CheckoutPage() {
         return
       }
 
-      // ✅ Vérifier tous les champs requis
       const requiredFields = ['firstName', 'lastName', 'email', 'phone', 'address', 'city']
       const missingFields = requiredFields.filter(field => !formData[field as keyof typeof formData]?.trim())
       
@@ -69,14 +79,12 @@ export default function CheckoutPage() {
         return
       }
 
-      // ✅ Si paiement Wave, vérifier le numéro
       if (paymentMethod === 'wave' && !wavePhone.trim()) {
         toast.error('Veuillez entrer votre numéro Wave')
         setIsLoading(false)
         return
       }
 
-      // ✅ Nettoyer et préparer les données
       const orderData = {
         items: items.map(item => ({
           id: item.id,
@@ -132,7 +140,7 @@ export default function CheckoutPage() {
 
       setOrderNumber(data.orderNumber)
 
-      // 2. Si paiement Wave, initier le paiement
+      // 2. Si paiement Wave, initier le paiement et rediriger
       if (paymentMethod === 'wave') {
         try {
           const waveResponse = await fetch('/api/wave/initiate', {
@@ -156,29 +164,30 @@ export default function CheckoutPage() {
 
           if (waveData.paymentUrl) {
             setWavePaymentUrl(waveData.paymentUrl)
-            window.open(waveData.paymentUrl, '_blank')
-            toast.info('💳 Paiement Wave', {
-              description: 'Veuillez confirmer le paiement dans la fenêtre Wave.',
-              duration: 10000,
+            // ✅ La redirection se fait automatiquement via useEffect
+            toast.info('💳 Redirection vers Wave...', {
+              duration: 3000,
             })
+          } else {
+            throw new Error('URL de paiement Wave non reçue')
           }
         } catch (waveError) {
           console.error('❌ Erreur Wave:', waveError)
-          // Continuer même si Wave échoue, la commande est enregistrée
-          toast.warning('⚠️ Paiement Wave', {
-            description: 'La commande est enregistrée. Vous pouvez finaliser le paiement plus tard.',
-            duration: 5000,
+          toast.error('❌ Erreur paiement Wave', {
+            description: 'Impossible d\'initier le paiement. Veuillez réessayer.',
           })
+          setIsLoading(false)
+          return
         }
+      } else {
+        // ✅ Paiement à la livraison
+        clearCart()
+        setStep(2)
+        toast.success('🎉 Commande confirmée !', {
+          description: `Votre commande #${data.orderNumber} a été enregistrée.`,
+          duration: 5000,
+        })
       }
-
-      clearCart()
-      setStep(2)
-
-      toast.success('🎉 Commande confirmée !', {
-        description: `Votre commande #${data.orderNumber} a été enregistrée.${paymentMethod === 'wave' ? ' Veuillez finaliser le paiement Wave.' : ''}`,
-        duration: 5000,
-      })
 
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Une erreur est survenue'
@@ -226,7 +235,7 @@ export default function CheckoutPage() {
         <h2 className="text-2xl font-display mb-2">Commande confirmée !</h2>
         <p className="text-muted-foreground text-center max-w-md mb-2">
           {paymentMethod === 'wave' 
-            ? 'Votre commande est en attente de confirmation de paiement Wave.'
+            ? 'Votre commande a été enregistrée. Vous allez être redirigé vers Wave pour finaliser le paiement.'
             : 'Merci pour votre confiance. Un email de confirmation vous a été envoyé.'
           }
         </p>
@@ -235,7 +244,7 @@ export default function CheckoutPage() {
             Numéro de commande : <span className="font-mono font-medium">{orderNumber}</span>
           </p>
         )}
-        {paymentMethod === 'wave' && wavePaymentUrl && (
+        {paymentMethod === 'wave' && (
           <Button 
             onClick={() => window.open(wavePaymentUrl, '_blank')}
             className="bg-[#4A90D9] hover:bg-[#4A90D9]/90 text-white mb-4"
@@ -415,7 +424,7 @@ export default function CheckoutPage() {
                 </div>
                 <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
                   <AlertCircle className="w-3 h-3" />
-                  Vous recevrez une notification Wave pour confirmer le paiement
+                  Vous serez redirigé vers Wave pour finaliser le paiement
                 </p>
               </motion.div>
             )}
@@ -429,13 +438,18 @@ export default function CheckoutPage() {
 
           <Button 
             type="submit" 
-            disabled={isLoading}
+            disabled={isLoading || isRedirecting}
             className="w-full bg-gold-500 hover:bg-gold-600 text-white rounded-xl py-6"
           >
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Traitement en cours...
+              </>
+            ) : isRedirecting ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Redirection vers Wave...
               </>
             ) : (
               'Confirmer la commande'

@@ -4,37 +4,70 @@ import { supabase } from '@/lib/supabase'
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    console.log('📥 Wave Callback reçu:', body)
+    console.log('📥 Webhook Wave reçu:', JSON.stringify(body, null, 2))
 
-    const { transaction_id, status, reference, amount } = body
+    const { id: transactionId, status, reference: orderNumber, amount } = body
 
-    // Vérifier que le paiement est confirmé
-    if (status !== 'completed') {
-      console.log('⚠️ Paiement Wave non complété:', status)
-      return NextResponse.json({ success: true, message: 'Paiement en attente' })
+    // Si paiement confirmé
+    if (status === 'completed' || status === 'success') {
+      const { data, error } = await supabase
+        .from('commandes')
+        .update({ 
+          payment_status: 'paye',
+          status: 'confirmee',
+          transaction_id: transactionId,
+        })
+        .eq('order_number', orderNumber)
+        .select()
+
+      if (error) {
+        console.error('❌ Erreur mise à jour:', error)
+        return NextResponse.json({ success: false, error: error.message }, { status: 500 })
+      }
+
+      console.log(`✅ Commande #${orderNumber} payée avec succès`)
+
+      // Envoyer un email de confirmation
+      try {
+        const { sendOrderConfirmation } = await import('@/lib/email')
+        if (data && data[0]) {
+          const order = data[0]
+          await sendOrderConfirmation({
+            orderNumber: order.order_number,
+            customer: order.customer,
+            items: order.items,
+            totalPrice: order.total_price,
+            paymentMethod: 'wave',
+          })
+        }
+      } catch (emailError) {
+        console.error('❌ Erreur email:', emailError)
+      }
+
+      return NextResponse.json({ success: true, message: 'Commande mise à jour' })
     }
 
-    // Mettre à jour le statut de la commande
-    const { error } = await supabase
-      .from('commandes')
-      .update({ 
-        payment_status: 'paye',
-        status: 'confirmee',
-        transaction_id: transaction_id,
-      })
-      .eq('order_number', reference)
+    // Si paiement échoué
+    if (status === 'failed' || status === 'cancelled') {
+      const { error } = await supabase
+        .from('commandes')
+        .update({ 
+          payment_status: 'echoue',
+          status: 'annulee',
+        })
+        .eq('order_number', orderNumber)
 
-    if (error) {
-      console.error('❌ Erreur mise à jour commande:', error)
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 })
+      if (error) {
+        console.error('❌ Erreur mise à jour:', error)
+      }
+
+      console.log(`❌ Paiement échoué pour #${orderNumber}`)
     }
 
-    console.log('✅ Commande #' + reference + ' mise à jour avec succès')
-
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true, message: 'Webhook reçu' })
 
   } catch (error) {
-    console.error('❌ Erreur callback Wave:', error)
-    return NextResponse.json({ success: false, error: 'Erreur' }, { status: 500 })
+    console.error('❌ Erreur webhook Wave:', error)
+    return NextResponse.json({ success: false, error: 'Erreur interne' }, { status: 500 })
   }
 }

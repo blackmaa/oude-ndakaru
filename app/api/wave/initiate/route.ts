@@ -8,7 +8,6 @@ export async function POST(request: NextRequest) {
 
     console.log('📤 Initiation Wave:', { orderNumber, amount, phone, customerName })
 
-    // Valider les données
     if (!orderNumber || !amount || !phone) {
       return NextResponse.json({
         success: false,
@@ -16,7 +15,6 @@ export async function POST(request: NextRequest) {
       }, { status: 400 })
     }
 
-    // Créer le paiement Wave
     const result = await createWavePayment({
       amount: amount,
       phone: phone,
